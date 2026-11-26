@@ -104,6 +104,8 @@
     ground:M(0xcbb998,{roughness:1}), pave:M(0xbcab82,{roughness:.95}), stone:M(0xa89a86,{roughness:.95}), basalt:M(0x4a4038,{roughness:.9}),
     pillar:M(0xd9cbb0,{roughness:.9}), water:new T.MeshStandardMaterial({color:0x2f6f52,roughness:.15,metalness:.1,transparent:true,opacity:.9}),
     dark:M(0x2a2016,{roughness:1}), green:M(0x2f7d55,{roughness:.9}),
+    bronze:M(0xb5762f,{roughness:.38,metalness:.9,emissive:0x5a3200,emissiveIntensity:.5}),
+    fire:new T.MeshStandardMaterial({color:0xff7a1e,roughness:.5,emissive:0xff5a00,emissiveIntensity:.95}),
   };
   const accents=[mat.accentR,mat.accentB,mat.accentG];
   function box(w,h,d,m,x,y,z){ const g=new T.Mesh(new T.BoxGeometry(w,h,d),m); g.position.set(x,y,z); g.castShadow=true; g.receiveShadow=true; return g; }
@@ -190,6 +192,54 @@
     g.add(box(w-1,1.6,d-1,mat.cornice,0,2+ph+.9,0)); g.position.set(P.cx,0,P.cz); reg(g,ta,ru,note); root.add(g); return g;
   }
 
+  // ---- Nataraja murti in Ananda-tandava (faces +Z / south, the open cutaway side) ----
+  function nataraja(){
+    const g=new T.Group(); const B=mat.bronze;
+    const cyl=(r1,r2,h,m)=>new T.Mesh(new T.CylinderGeometry(r1,r2,h,10),m||B);
+    // Apasmara — dwarf of ignorance, crushed under the right foot
+    const ap=new T.Mesh(new T.SphereGeometry(.7,10,8),mat.basalt); ap.scale.set(1.5,.5,1.1); ap.position.set(.6,.35,.3); g.add(ap);
+    const ped=cyl(1.35,1.6,.5,mat.goldDim); ped.position.set(0,.25,0); g.add(ped);           // lotus pedestal
+    const legR=cyl(.22,.28,2.2,B); legR.position.set(.5,1.5,.3); g.add(legR);                  // standing right leg
+    const thighL=cyl(.22,.24,1.4,B); thighL.position.set(-.35,2.1,.15); thighL.rotation.z=1.15; g.add(thighL); // raised left leg across
+    const shinL=cyl(.17,.2,1.3,B); shinL.position.set(-1.25,2.25,.15); shinL.rotation.z=.15; g.add(shinL);
+    const hip=new T.Mesh(new T.SphereGeometry(.42,10,8),B); hip.position.set(.2,2.35,.25); g.add(hip);
+    const torso=cyl(.46,.3,1.7,B); torso.position.set(.12,3.1,.2); torso.rotation.z=-.16; g.add(torso);
+    const head=new T.Mesh(new T.SphereGeometry(.42,12,10),B); head.position.set(.0,4.15,.2); g.add(head);
+    const hair=new T.Mesh(new T.SphereGeometry(.55,12,8),B); hair.scale.set(1.5,.7,1.1); hair.position.set(.0,4.5,.08); g.add(hair);
+    for(let i=0;i<7;i++){ const a=(i/6-0.5)*Math.PI*1.15; const lk=cyl(.05,.13,1.1,mat.gold); lk.position.set(Math.cos(a)*1.05,4.55+Math.sin(a)*1.0,.05); lk.rotation.z=-a+Math.PI/2; g.add(lk); } // flying matted locks
+    // four arms
+    const uRA=cyl(.14,.16,1.7,B); uRA.position.set(1.05,3.7,.2); uRA.rotation.z=-.95; g.add(uRA);     // upper-right → damaru
+    const dr1=new T.Mesh(new T.ConeGeometry(.3,.42,10),mat.goldDim); dr1.position.set(2.0,4.25,.2); dr1.rotation.z=Math.PI; g.add(dr1);
+    const dr2=new T.Mesh(new T.ConeGeometry(.3,.42,10),mat.goldDim); dr2.position.set(2.0,4.6,.2); g.add(dr2);
+    const uLA=cyl(.14,.16,1.7,B); uLA.position.set(-1.05,3.7,.2); uLA.rotation.z=.95; g.add(uLA);      // upper-left → agni
+    const fire=new T.Mesh(new T.ConeGeometry(.33,1.0,10),mat.fire); fire.position.set(-2.05,4.3,.2); g.add(fire);
+    const lRA=cyl(.14,.16,1.5,B); lRA.position.set(1.0,2.95,.55); lRA.rotation.z=-.15; g.add(lRA);     // lower-right → abhaya
+    const palm=new T.Mesh(new T.BoxGeometry(.34,.44,.14),B); palm.position.set(1.75,3.15,.75); g.add(palm);
+    const lLA=cyl(.14,.16,1.8,B); lLA.position.set(-.7,2.95,.45); lLA.rotation.z=.55; g.add(lLA);      // lower-left → gaja-hasta to raised foot
+    // prabhavali — ring of fire (universe)
+    const ring=new T.Mesh(new T.TorusGeometry(2.55,.16,10,44),mat.gold); ring.position.set(0,3.05,-.25); g.add(ring);
+    for(let i=0;i<30;i++){ const a=i/30*Math.PI*2; const fl=new T.Mesh(new T.ConeGeometry(.17,.62,6),mat.fire); fl.position.set(Math.cos(a)*2.55,3.05+Math.sin(a)*2.55,-.25); fl.rotation.z=-a+Math.PI/2; g.add(fl); }
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } });
+    const halo=new T.PointLight(0xffcf7a,.8,22,2); halo.position.set(0,3.2,1.2); g.add(halo);
+    return g;
+  }
+  // ---- Chidambara Rahasya: curtain of golden bilva leaves, half-drawn, revealing empty space (Akasha linga / nirguna) ----
+  function rahasya(){
+    const g=new T.Group();
+    g.add(box(4.4,4,.3,mat.dark,0,2,-.15));                              // back of the empty niche
+    g.add(box(.3,4,2.4,mat.dark,-2.15,2,1.0)); g.add(box(.3,4,2.4,mat.dark,2.15,2,1.0)); // side jambs
+    g.add(box(4.4,.3,2.4,mat.dark,0,4,1.0));                            // lintel
+    const akasha=new T.PointLight(0xfff0c8,.55,11,2); akasha.position.set(-.8,2.1,.3); g.add(akasha); // faint presence in the void
+    // curtain of golden vilva leaves — drawn to the RIGHT, so the left stands open (the "secret": only space)
+    for(let row=0;row<7;row++) for(let col=0;col<3;col++){
+      const leaf=new T.Mesh(new T.SphereGeometry(.14,8,6),mat.gold); leaf.scale.set(1,1.5,.4);
+      leaf.position.set(.5+col*0.62,3.5-row*0.5,1.1); g.add(leaf);
+    }
+    g.add(box(4.2,.12,.12,mat.gold,0,3.75,1.1));                        // golden curtain rod
+    g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+    return g;
+  }
+
   // ===== Sanctum precinct — E–W processional axis =====
   // Sacred axis (per master-geometry brief): East Gopuram -> Nandi -> Kanaka -> Chit Sabha -> Sanctum.
   // Axis runs along X at z=AXZ; buildings ordered from East (high X) to West (low X).
@@ -214,7 +264,11 @@
     // timber hall (posts + beams + cella)
     for(const px of [-7,-3.5,0,3.5,7]) for(const pz of [-6.5,6.5]) cg.add(box(.9,5,.9,mat.wood,px,5.6,pz));
     for(const pz of [-6.5,6.5]) cg.add(box(16,.7,.8,mat.wood,0,7.9,pz));
-    cg.add(box(15,4.6,12,mat.plasterW,0,5.4,0));
+    // sanctum shell — SOUTH (+Z) face left OPEN as a cutaway to reveal the murti and the Rahasya
+    cg.add(box(15,.3,12,mat.goldDim,0,3.3,0));           // inner golden floor
+    cg.add(box(15,4.6,.5,mat.plasterW,0,5.4,-6));        // back wall (north)
+    cg.add(box(.5,4.6,12,mat.plasterW,-7.25,5.4,0));     // west wall
+    cg.add(box(.5,4.6,12,mat.plasterW,7.25,5.4,0));      // east wall
     cg.add(box(18,1,14,mat.cornice,0,8.3,0));
     // gold-plated copper barrel-vault roof: ridge along X (axis), rounded apse at WEST, gable at EAST
     const r=7, len=17;
@@ -223,6 +277,11 @@
     const gable=new T.Mesh(new T.CircleGeometry(r,28,0,Math.PI),mat.goldDim); gable.rotation.y=Math.PI/2; gable.position.set(len/2+0.05,8.8,0); cg.add(gable);
     for(let k=0;k<9;k++) cg.add(kalasha(-len/2+(k+0.6)*(len/9),8.8+r+.9,0,.75));
     const glow=new T.PointLight(0xffd27a,1.1,80,2); glow.position.set(0,7,0); cg.add(glow);
+    // Nataraja murti (west of centre) + Chidambara Rahasya (east), both inside, facing the open south face
+    const nr=nataraja(); nr.scale.setScalar(.72); nr.position.set(-2.8,3.45,-1.5);
+    reg(nr,'நடராஜர் · ஆனந்த தாண்டவம்','Натараджа — Ананда-тандава','бронзовая мурти танцующего Шивы в кольце огня (прабхавали); правая стопа попирает демона-карлика Апасмару, левая поднята ⟐ Пять действий космического танца (панча-критья): дамару в верхней правой руке — сришти (творение, звук-ритм Ом); агни-огонь в верхней левой — самхара (растворение); нижняя правая в абхая-мудре — стхити (хранение, «не бойся»); стопа на Апасмаре — тиробхава (сокрытие истины неведением); поднятая стопа и гаджа-хаста к ней — ануграха (благодать и прибежище). Кольцо пламени — вселенная (пракрити) и круг рождений; неподвижный центр внутри огня — Атман, недвижное Сознание.'); cg.add(nr);
+    const rh=rahasya(); rh.position.set(4.3,3.45,-2.5);
+    reg(rh,'சிதம்பர ரகசியம் · ஆகாய லிங்கம்','Чидамбара-рахасья — тайна пустоты','за занавесом из золотых листьев бильвы (справа от Натараджи) — не образ, а пустое пространство ⟐ Главная тайна Чидамбарама: высший Шива — ниргуна, бесформенный, как чидакаша (пространство Сознания) и Акаша-лингам (эфир — элемент этого Панча-бхута-стхалама). Занавес отдёргивают — и там «ничего»: нет мурти, только пространство. Абсолют нельзя схватить формой; Он — пустота-полнота в сердце (хридая-акаша), ближе всего и притом невидим.'); cg.add(rh);
     cg.position.set(cx,0,z); reg(cg,'சிற்சபை · பொன்னம்பலம்','Чит-Сабха — Поннамбалам','деревянный зал на каменном цоколе; изогнутая крыша из медных пластин, крытых золотом (не вимана) ⟐ Чит-сабха = Зал Сознания (чит). Здесь Шива одновременно танцует как Натараджа (сагуна, с формой) и открывается как Чидамбара-рахасья — пустое пространство за занавесом (ниргуна, бесформенный). Танец Ананда-тандава есть панча-критья, пять действий: сришти (творение — дамару), стхити (хранение — абхая-мудра), самхара (растворение — агни), тиробхава (сокрытие — стопа на Апасмаре-неведении), ануграха (благодать — поднятая стопа-прибежище). Золотая крыша — сияющая Сахасрара, сама Самость; вся вселенная пляшет внутри неподвижного центра Сознания.'); root.add(cg);
   })();
   // ---- Kanaka Sabha: ceremonial hall attached directly EAST of Chit Sabha, lower ----
